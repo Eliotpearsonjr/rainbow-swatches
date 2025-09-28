@@ -3,17 +3,44 @@ import { Search } from 'lucide-react';
 import { ColorSwatch } from './components/ColorSwatch';
 import { ColorPicker } from './components/ColorPicker';
 
+const DEFAULT_COLORS = [
+  '#F8BBD9',
+  '#F06292',
+  '#FFB074',
+  '#FF8A65',
+  '#FFF176',
+  '#FFEB3B',
+  '#A5D6A7',
+  '#E0E0E0' // This will be the add button
+];
+
+const loadColorsFromStorage = (): string[] => {
+  try {
+    const savedColors = localStorage.getItem('swatches-colors');
+    if (savedColors) {
+      const parsed = JSON.parse(savedColors);
+      // Ensure we always have the add button at the end
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        const colors = parsed.filter(color => color !== '#E0E0E0');
+        return [...colors, '#E0E0E0'];
+      }
+    }
+  } catch (error) {
+    console.error('Failed to load colors from localStorage:', error);
+  }
+  return DEFAULT_COLORS;
+};
+
+const saveColorsToStorage = (colors: string[]) => {
+  try {
+    localStorage.setItem('swatches-colors', JSON.stringify(colors));
+  } catch (error) {
+    console.error('Failed to save colors to localStorage:', error);
+  }
+};
+
 function App() {
-  const [colors, setColors] = useState([
-    '#F8BBD9',
-    '#F06292',
-    '#FFB074',
-    '#FF8A65',
-    '#FFF176',
-    '#FFEB3B',
-    '#A5D6A7',
-    '#E0E0E0' // This will be the add button
-  ]);
+  const [colors, setColors] = useState(loadColorsFromStorage);
 
   const [showHex, setShowHex] = useState(false);
   const [colorPickerOpen, setColorPickerOpen] = useState(false);
@@ -25,6 +52,7 @@ function App() {
       const newColors = [...colors];
       newColors.splice(-1, 0, '#FF69B4'); // Add new color before the add button
       setColors(newColors);
+      saveColorsToStorage(newColors);
     } else {
       // Regular color swatch clicked
       setSelectedSwatchIndex(index);
@@ -37,6 +65,7 @@ function App() {
       const newColors = [...colors];
       newColors[selectedSwatchIndex] = newColor;
       setColors(newColors);
+      saveColorsToStorage(newColors);
     }
     setSelectedSwatchIndex(null);
   };
