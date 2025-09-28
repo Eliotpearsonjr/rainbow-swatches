@@ -1,0 +1,200 @@
+import React, { useState, useRef, useEffect } from 'react';
+import { X, Pipette } from 'lucide-react';
+
+interface ColorPickerProps {
+  isOpen: boolean;
+  onClose: () => void;
+  onColorSelect: (color: string) => void;
+  initialColor?: string;
+}
+
+export const ColorPicker: React.FC<ColorPickerProps> = ({
+  isOpen,
+  onClose,
+  onColorSelect,
+  initialColor = '#FF69B4'
+}) => {
+  const [selectedColor, setSelectedColor] = useState(initialColor);
+  const [hue, setHue] = useState(0);
+  const [saturation, setSaturation] = useState(100);
+  const [lightness, setLightness] = useState(50);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    drawColorWheel();
+  }, [hue]);
+
+  useEffect(() => {
+    const hslColor = `hsl(${hue}, ${saturation}%, ${lightness}%)`;
+    setSelectedColor(hslColor);
+  }, [hue, saturation, lightness]);
+
+  const drawColorWheel = () => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const centerX = canvas.width / 2;
+    const centerY = canvas.height / 2;
+    const radius = Math.min(centerX, centerY) - 10;
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Draw saturation/lightness square
+    for (let x = 0; x < canvas.width; x++) {
+      for (let y = 0; y < canvas.height; y++) {
+        const s = (x / canvas.width) * 100;
+        const l = 100 - (y / canvas.height) * 100;
+        ctx.fillStyle = `hsl(${hue}, ${s}%, ${l}%)`;
+        ctx.fillRect(x, y, 1, 1);
+      }
+    }
+  };
+
+  const handleCanvasClick = (event: React.MouseEvent<HTMLCanvasElement>) => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    const rect = canvas.getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+
+    const newSaturation = (x / canvas.width) * 100;
+    const newLightness = 100 - (y / canvas.height) * 100;
+
+    setSaturation(Math.max(0, Math.min(100, newSaturation)));
+    setLightness(Math.max(0, Math.min(100, newLightness)));
+  };
+
+  const handleEyeDropper = async () => {
+    if ('EyeDropper' in window) {
+      try {
+        // @ts-ignore - EyeDropper is not in TypeScript definitions yet
+        const eyeDropper = new EyeDropper();
+        const result = await eyeDropper.open();
+        setSelectedColor(result.sRGBHex);
+        // Parse the hex color to update HSL values
+        const hex = result.sRGBHex;
+        const { h, s, l } = hexToHsl(hex);
+        setHue(h);
+        setSaturation(s);
+        setLightness(l);
+      } catch (error) {
+        console.log('EyeDropper cancelled or failed');
+      }
+    } else {
+      alert('EyeDropper API is not supported in this browser');
+    }
+  };
+
+  const hexToHsl = (hex: string) => {
+    const r = parseInt(hex.slice(1, 3), 16) / 255;
+    const g = parseInt(hex.slice(3, 5), 16) / 255;
+    const b = parseInt(hex.slice(5, 7), 16) / 255;
+
+    const max = Math.max(r, g, b);
+    const min = Math.min(r, g, b);
+    let h, s, l;
+
+    l = (max + min) / 2;
+
+    if (max === min) {
+      h = s = 0;
+    } else {
+      const d = max - min;
+      s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+
+      switch (max) {
+        case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+        case g: h = (b - r) / d + 2; break;
+        case b: h = (r - g) / d + 4; break;
+        default: h = 0;
+      }
+      h /= 6;
+    }
+
+    return {
+      h: Math.round(h * 360),
+      s: Math.round(s * 100),
+      l: Math.round(l * 100)
+    };
+  };
+
+  const handleConfirm = () => {
+    onColorSelect(selectedColor);
+    onClose();
+  };
+
+  if (!isOpen) return null;
+
+  return (
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 backdrop-blur-sm">
+      <div className="bg-white rounded-3xl p-6 w-80 shadow-2xl">
+        <div className="flex justify-between items-center mb-4">
+          <h3 className="text-lg font-medium text-gray-800">Choose Color</h3>
+          <button
+            onClick={onClose}
+            className="p-1 hover:bg-gray-100 rounded-full transition-colors"
+          >
+            <X size={20} className="text-gray-500" />
+          </button>
+        </div>
+
+        <div className="space-y-4">
+          {/* Color Preview */}
+          <div 
+            className="w-full h-16 rounded-2xl shadow-inner"
+            style={{ backgroundColor: selectedColor }}
+          />
+
+          {/* Hue Slider */}
+          <div className="space-y-2">
+            <label className="text-sm font-medium text-gray-700">Hue</label>
+            <input
+              type="range"
+              min="0"
+              max="360"
+              value={hue}
+              onChange={(e) => setHue(parseInt(e.target.value))}
+              className="w-full h-2 rounded-lg appearance-none cursor-pointer"
+              style={{
+                background: 'linear-gradient(to right, hsl(0,100%,50%), hsl(60,100%,50%), hsl(120,100%,50%), hsl(180,100%,50%), hsl(240,100%,50%), hsl(300,100%,50%), hsl(360,100%,50%))'
+              }}
+            />
+          </div>
+
+          {/* Color Canvas */}
+          <div className="space-y-2">
+            <label className="text-sm font-medium text-gray-700">Saturation & Lightness</label>
+            <canvas
+              ref={canvasRef}
+              width={260}
+              height={150}
+              onClick={handleCanvasClick}
+              className="w-full rounded-lg cursor-crosshair shadow-sm"
+            />
+          </div>
+
+          {/* Controls */}
+          <div className="flex space-x-2">
+            <button
+              onClick={handleEyeDropper}
+              className="flex-1 flex items-center justify-center space-x-2 py-2 px-4 bg-gray-100 hover:bg-gray-200 rounded-xl transition-colors"
+            >
+              <Pipette size={18} />
+              <span className="text-sm font-medium">Eyedropper</span>
+            </button>
+            <button
+              onClick={handleConfirm}
+              className="flex-1 py-2 px-4 bg-blue-500 hover:bg-blue-600 text-white rounded-xl transition-colors font-medium"
+            >
+              Confirm
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
