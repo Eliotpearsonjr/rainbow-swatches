@@ -192,7 +192,7 @@ export const ColorPicker: React.FC<ColorPickerProps> = ({
               className="flex items-center justify-center space-x-2 py-2 px-3 bg-gray-100 hover:bg-gray-200 rounded-xl transition-colors"
             >
               <Pipette size={18} />
-              <span className="text-sm font-medium hidden sm:inline">Eyedropper</span>
+              <span className="text-sm font-medium hidden sm:inline"></span>
             </button>
             {onColorDelete && (
               <button
