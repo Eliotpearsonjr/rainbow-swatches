@@ -22,6 +22,7 @@ export const ColorPicker: React.FC<ColorPickerProps> = ({
   const [lightness, setLightness] = useState(50);
   const [hexInput, setHexInput] = useState('');
   const [indicatorPosition, setIndicatorPosition] = useState({ x: 0, y: 0 });
+  const [isDragging, setIsDragging] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   // Initialize hex input and indicator position when modal opens
@@ -94,6 +95,58 @@ export const ColorPicker: React.FC<ColorPickerProps> = ({
     setLightness(Math.max(0, Math.min(100, newLightness)));
   };
 
+  const handleMouseDown = (event: React.MouseEvent) => {
+    setIsDragging(true);
+    handleCanvasClick(event);
+  };
+
+  const handleMouseMove = (event: React.MouseEvent<HTMLCanvasElement>) => {
+    if (!isDragging) return;
+    handleCanvasClick(event);
+  };
+
+  const handleMouseUp = () => {
+    setIsDragging(false);
+  };
+
+  const handleTouchStart = (event: React.TouchEvent) => {
+    setIsDragging(true);
+    const touch = event.touches[0];
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    const rect = canvas.getBoundingClientRect();
+    const x = touch.clientX - rect.left;
+    const y = touch.clientY - rect.top;
+
+    const newSaturation = (x / canvas.width) * 100;
+    const newLightness = 100 - (y / canvas.height) * 100;
+
+    setSaturation(Math.max(0, Math.min(100, newSaturation)));
+    setLightness(Math.max(0, Math.min(100, newLightness)));
+  };
+
+  const handleTouchMove = (event: React.TouchEvent) => {
+    if (!isDragging) return;
+    event.preventDefault();
+    const touch = event.touches[0];
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    const rect = canvas.getBoundingClientRect();
+    const x = touch.clientX - rect.left;
+    const y = touch.clientY - rect.top;
+
+    const newSaturation = (x / canvas.width) * 100;
+    const newLightness = 100 - (y / canvas.height) * 100;
+
+    setSaturation(Math.max(0, Math.min(100, newSaturation)));
+    setLightness(Math.max(0, Math.min(100, newLightness)));
+  };
+
+  const handleTouchEnd = () => {
+    setIsDragging(false);
+  };
   const hslToHex = (h: number, s: number, l: number): string => {
     const hDecimal = h / 360;
     const sDecimal = s / 100;
@@ -250,17 +303,24 @@ export const ColorPicker: React.FC<ColorPickerProps> = ({
                 ref={canvasRef}
                 width={260}
                 height={150}
-                onClick={handleCanvasClick}
-                className="w-full rounded-lg cursor-crosshair shadow-sm"
+                onMouseDown={handleMouseDown}
+                onMouseMove={handleMouseMove}
+                onMouseUp={handleMouseUp}
+                onMouseLeave={handleMouseUp}
+                onTouchStart={handleTouchStart}
+                onTouchMove={handleTouchMove}
+                onTouchEnd={handleTouchEnd}
+                className="w-full rounded-lg cursor-crosshair shadow-sm select-none"
               />
               {/* Color indicator circle */}
               <div
-                className="absolute w-4 h-4 border-2 border-white rounded-full shadow-lg pointer-events-none transform -translate-x-2 -translate-y-2"
+                className="absolute w-4 h-4 border-2 border-white rounded-full shadow-lg pointer-events-none transform -translate-x-2 -translate-y-2 transition-all duration-75"
                 style={{
                   left: `${indicatorPosition.x}px`,
                   top: `${indicatorPosition.y}px`,
                   backgroundColor: selectedColor,
-                  boxShadow: '0 0 0 1px rgba(0,0,0,0.1), 0 2px 4px rgba(0,0,0,0.2)'
+                  boxShadow: '0 0 0 1px rgba(0,0,0,0.1), 0 2px 4px rgba(0,0,0,0.2)',
+                  transform: `translate(-50%, -50%) ${isDragging ? 'scale(1.2)' : 'scale(1)'}`
                 }}
               />
             </div>

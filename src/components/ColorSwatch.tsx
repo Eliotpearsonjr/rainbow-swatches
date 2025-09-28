@@ -6,13 +6,21 @@ interface ColorSwatchProps {
   isAddButton?: boolean;
   onClick: () => void;
   showHex: boolean;
+  onDragStart?: (event: React.DragEvent) => void;
+  onDragOver?: (event: React.DragEvent) => void;
+  onDrop?: (event: React.DragEvent) => void;
+  isDragging?: boolean;
 }
 
 export const ColorSwatch: React.FC<ColorSwatchProps> = ({ 
   color, 
   isAddButton = false, 
   onClick, 
-  showHex 
+  showHex,
+  onDragStart,
+  onDragOver,
+  onDrop,
+  isDragging = false
 }) => {
   const getHexFromColor = (color: string): string => {
     if (color.startsWith('#')) return color;
@@ -37,7 +45,13 @@ export const ColorSwatch: React.FC<ColorSwatchProps> = ({
     <div className="flex flex-col items-center space-y-2">
       <button
         onClick={onClick}
-        className="w-24 h-24 rounded-2xl transition-all duration-200 hover:scale-105 active:scale-95 shadow-sm hover:shadow-md"
+        draggable={!isAddButton}
+        onDragStart={onDragStart}
+        onDragOver={onDragOver}
+        onDrop={onDrop}
+        className={`w-24 h-24 rounded-2xl transition-all duration-200 hover:scale-105 active:scale-95 shadow-sm hover:shadow-md ${
+          isDragging ? 'opacity-50 scale-95' : ''
+        } ${!isAddButton ? 'cursor-move' : 'cursor-pointer'}`}
         style={{
           backgroundColor: isAddButton ? '#E5E5E5' : color,
         }}
