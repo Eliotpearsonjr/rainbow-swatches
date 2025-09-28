@@ -20,16 +20,40 @@ export const ColorPicker: React.FC<ColorPickerProps> = ({
   const [hue, setHue] = useState(0);
   const [saturation, setSaturation] = useState(100);
   const [lightness, setLightness] = useState(50);
+  const [hexInput, setHexInput] = useState('');
+  const [indicatorPosition, setIndicatorPosition] = useState({ x: 0, y: 0 });
   const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  // Initialize hex input and indicator position when modal opens
+  useEffect(() => {
+    if (isOpen) {
+      const hex = hslToHex(hue, saturation, lightness);
+      setHexInput(hex);
+      updateIndicatorPosition();
+    }
+  }, [isOpen, initialColor]);
 
   useEffect(() => {
     drawColorWheel();
+    updateIndicatorPosition();
   }, [hue]);
 
   useEffect(() => {
     const hslColor = `hsl(${hue}, ${saturation}%, ${lightness}%)`;
     setSelectedColor(hslColor);
+    const hex = hslToHex(hue, saturation, lightness);
+    setHexInput(hex);
+    updateIndicatorPosition();
   }, [hue, saturation, lightness]);
+
+  const updateIndicatorPosition = () => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    
+    const x = (saturation / 100) * canvas.width;
+    const y = canvas.height - (lightness / 100) * canvas.height;
+    setIndicatorPosition({ x, y });
+  };
 
   const drawColorWheel = () => {
     const canvas = canvasRef.current;
@@ -68,6 +92,51 @@ export const ColorPicker: React.FC<ColorPickerProps> = ({
 
     setSaturation(Math.max(0, Math.min(100, newSaturation)));
     setLightness(Math.max(0, Math.min(100, newLightness)));
+  };
+
+  const hslToHex = (h: number, s: number, l: number): string => {
+    const hDecimal = h / 360;
+    const sDecimal = s / 100;
+    const lDecimal = l / 100;
+
+    const c = (1 - Math.abs(2 * lDecimal - 1)) * sDecimal;
+    const x = c * (1 - Math.abs((hDecimal * 6) % 2 - 1));
+    const m = lDecimal - c / 2;
+
+    let r = 0, g = 0, b = 0;
+
+    if (0 <= hDecimal && hDecimal < 1/6) {
+      r = c; g = x; b = 0;
+    } else if (1/6 <= hDecimal && hDecimal < 2/6) {
+      r = x; g = c; b = 0;
+    } else if (2/6 <= hDecimal && hDecimal < 3/6) {
+      r = 0; g = c; b = x;
+    } else if (3/6 <= hDecimal && hDecimal < 4/6) {
+      r = 0; g = x; b = c;
+    } else if (4/6 <= hDecimal && hDecimal < 5/6) {
+      r = x; g = 0; b = c;
+    } else if (5/6 <= hDecimal && hDecimal < 1) {
+      r = c; g = 0; b = x;
+    }
+
+    r = Math.round((r + m) * 255);
+    g = Math.round((g + m) * 255);
+    b = Math.round((b + m) * 255);
+
+    return `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b.toString(16).padStart(2, '0')}`;
+  };
+
+  const handleHexInputChange = (value: string) => {
+    setHexInput(value);
+    
+    // Validate hex color
+    const hexRegex = /^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/;
+    if (hexRegex.test(value)) {
+      const { h, s, l } = hexToHsl(value);
+      setHue(h);
+      setSaturation(s);
+      setLightness(l);
+    }
   };
 
   const handleEyeDropper = async () => {
@@ -176,12 +245,37 @@ export const ColorPicker: React.FC<ColorPickerProps> = ({
           {/* Color Canvas */}
           <div className="space-y-2">
             <label className="text-sm font-medium text-gray-700">Saturation & Lightness</label>
-            <canvas
-              ref={canvasRef}
-              width={260}
-              height={150}
-              onClick={handleCanvasClick}
-              className="w-full rounded-lg cursor-crosshair shadow-sm"
+            <div className="relative">
+              <canvas
+                ref={canvasRef}
+                width={260}
+                height={150}
+                onClick={handleCanvasClick}
+                className="w-full rounded-lg cursor-crosshair shadow-sm"
+              />
+              {/* Color indicator circle */}
+              <div
+                className="absolute w-4 h-4 border-2 border-white rounded-full shadow-lg pointer-events-none transform -translate-x-2 -translate-y-2"
+                style={{
+                  left: `${indicatorPosition.x}px`,
+                  top: `${indicatorPosition.y}px`,
+                  backgroundColor: selectedColor,
+                  boxShadow: '0 0 0 1px rgba(0,0,0,0.1), 0 2px 4px rgba(0,0,0,0.2)'
+                }}
+              />
+            </div>
+          </div>
+
+          {/* Hex Input */}
+          <div className="space-y-2">
+            <label className="text-sm font-medium text-gray-700">Hex Code</label>
+            <input
+              type="text"
+              value={hexInput}
+              onChange={(e) => handleHexInputChange(e.target.value.toUpperCase())}
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-sm"
+              placeholder="#FF69B4"
+              maxLength={7}
             />
           </div>
 
