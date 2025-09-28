@@ -70,6 +70,15 @@ function App() {
     setSelectedSwatchIndex(null);
   };
 
+  const handleColorDelete = () => {
+    if (selectedSwatchIndex !== null && selectedSwatchIndex < colors.length - 1) {
+      const newColors = [...colors];
+      newColors.splice(selectedSwatchIndex, 1);
+      setColors(newColors);
+      saveColorsToStorage(newColors);
+    }
+    setSelectedSwatchIndex(null);
+  };
   const handleColorPickerClose = () => {
     setColorPickerOpen(false);
     setSelectedSwatchIndex(null);
@@ -118,6 +127,7 @@ function App() {
         isOpen={colorPickerOpen}
         onClose={handleColorPickerClose}
         onColorSelect={handleColorSelect}
+        onColorDelete={selectedSwatchIndex !== null && selectedSwatchIndex < colors.length - 1 ? handleColorDelete : undefined}
         initialColor={selectedSwatchIndex !== null ? colors[selectedSwatchIndex] : '#FF69B4'}
       />
     </div>

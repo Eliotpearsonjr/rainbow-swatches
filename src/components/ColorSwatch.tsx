@@ -37,14 +37,14 @@ export const ColorSwatch: React.FC<ColorSwatchProps> = ({
     <div className="flex flex-col items-center space-y-2">
       <button
         onClick={onClick}
-        className="w-20 h-20 rounded-2xl transition-all duration-200 hover:scale-105 active:scale-95 shadow-sm hover:shadow-md"
+        className="w-24 h-24 rounded-2xl transition-all duration-200 hover:scale-105 active:scale-95 shadow-sm hover:shadow-md"
         style={{
           backgroundColor: isAddButton ? '#E5E5E5' : color,
         }}
       >
         {isAddButton && (
           <Plus 
-            size={35} 
+            size={40} 
             className="text-gray-500 mx-auto" 
             strokeWidth={2.5}
           />

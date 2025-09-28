@@ -5,6 +5,7 @@ interface ColorPickerProps {
   isOpen: boolean;
   onClose: () => void;
   onColorSelect: (color: string) => void;
+  onColorDelete?: () => void;
   initialColor?: string;
 }
 
@@ -12,6 +13,7 @@ export const ColorPicker: React.FC<ColorPickerProps> = ({
   isOpen,
   onClose,
   onColorSelect,
+  onColorDelete,
   initialColor = '#FF69B4'
 }) => {
   const [selectedColor, setSelectedColor] = useState(initialColor);
@@ -127,6 +129,12 @@ export const ColorPicker: React.FC<ColorPickerProps> = ({
     onClose();
   };
 
+  const handleDelete = () => {
+    if (onColorDelete) {
+      onColorDelete();
+    }
+    onClose();
+  };
   if (!isOpen) return null;
 
   return (
@@ -181,11 +189,19 @@ export const ColorPicker: React.FC<ColorPickerProps> = ({
           <div className="flex space-x-2">
             <button
               onClick={handleEyeDropper}
-              className="flex-1 flex items-center justify-center space-x-2 py-2 px-4 bg-gray-100 hover:bg-gray-200 rounded-xl transition-colors"
+              className="flex items-center justify-center space-x-2 py-2 px-3 bg-gray-100 hover:bg-gray-200 rounded-xl transition-colors"
             >
               <Pipette size={18} />
-              <span className="text-sm font-medium">Eyedropper</span>
+              <span className="text-sm font-medium hidden sm:inline">Eyedropper</span>
             </button>
+            {onColorDelete && (
+              <button
+                onClick={handleDelete}
+                className="py-2 px-3 bg-red-100 hover:bg-red-200 text-red-700 rounded-xl transition-colors font-medium text-sm"
+              >
+                Delete
+              </button>
+            )}
             <button
               onClick={handleConfirm}
               className="flex-1 py-2 px-4 bg-blue-500 hover:bg-blue-600 text-white rounded-xl transition-colors font-medium"
