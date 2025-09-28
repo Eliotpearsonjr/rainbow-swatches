@@ -85,7 +85,7 @@ function App() {
         </div>
 
         {/* Color Grid */}
-        <div className="grid grid-cols-2 gap-6 mb-8">
+        <div className="grid grid-cols-2 gap-6 mb-40">
           {colors.map((color, index) => (
             <ColorSwatch
               key={index}

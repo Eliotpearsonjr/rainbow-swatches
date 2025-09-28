@@ -44,7 +44,7 @@ export const ColorSwatch: React.FC<ColorSwatchProps> = ({
       >
         {isAddButton && (
           <Plus 
-            size={24} 
+            size={35} 
             className="text-gray-500 mx-auto" 
             strokeWidth={2.5}
           />
