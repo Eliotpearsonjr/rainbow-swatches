@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Camera, Plus, Star } from 'lucide-react';
+import { Camera, Plus, Square, Star } from 'lucide-react';
 import { ColorPicker } from './components/ColorPicker';
 import { HeaderButton } from './components/HeaderButton';
 import { HeaderMenu } from './components/HeaderMenu';
@@ -60,7 +60,14 @@ function App() {
           <div className="relative flex shrink-0 gap-1.5 sm:gap-[clamp(0.5rem,1vw,1.25rem)]">
             <HeaderMenu
               label="Change shape"
-              icon={<Star />}
+              // Shows the shape you'd be switching to.
+              icon={
+                shape === 'star' ? (
+                  <Square key="square" className="animate-scale-in" />
+                ) : (
+                  <Star key="star" className="animate-scale-in" />
+                )
+              }
               isOpen={openMenu === 'shape'}
               onOpenChange={(isOpen) => setOpenMenu(isOpen ? 'shape' : null)}
             >

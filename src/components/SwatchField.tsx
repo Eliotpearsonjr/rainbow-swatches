@@ -243,7 +243,7 @@ export const SwatchField: React.FC<SwatchFieldProps> = ({
             drag?.trashState === 'over'
               ? 'scale-110 border-red-200 bg-red-50 text-red-400'
               : 'border-line bg-white text-ink'
-          } ${showTrash ? 'animate-trash-in' : 'scale-90 opacity-0'}`}
+          } ${showTrash ? 'animate-scale-in' : 'scale-90 opacity-0'}`}
           style={{
             left: trash.x,
             top: trash.y,

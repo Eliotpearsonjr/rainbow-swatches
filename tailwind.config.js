@@ -17,7 +17,7 @@ export default {
         // Shrinks toward the magnifying glass that replaces it.
         'gallery-out': { to: { opacity: '0', transform: 'scale(0.5)' } },
         'search-in': { from: { opacity: '0', transform: 'scale(0.6)' } },
-        'trash-in': { from: { opacity: '0', transform: 'scale(0.7)' } },
+        'scale-in': { from: { opacity: '0', transform: 'scale(0.7)' } },
         'pop-in': {
           '0%': { opacity: '0', transform: 'translateY(16px) scale(0.7)' },
           '60%': { opacity: '1', transform: 'translateY(-3px) scale(1.04)' },
@@ -35,7 +35,7 @@ export default {
         'gallery-out': 'gallery-out 0.22s cubic-bezier(0.4, 0, 1, 1) forwards',
         'search-in':
           'search-in 0.3s 0.12s cubic-bezier(0.22, 1, 0.36, 1) backwards',
-        'trash-in': 'trash-in 0.3s cubic-bezier(0.22, 1, 0.36, 1)',
+        'scale-in': 'scale-in 0.3s cubic-bezier(0.22, 1, 0.36, 1)',
         'pop-in': 'pop-in 0.45s ease-out backwards',
         twinkle: 'twinkle 5s ease-in-out infinite',
       },
