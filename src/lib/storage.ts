@@ -1,6 +1,7 @@
 import { nextColor, parseColor } from './color';
 import { MAX_SWATCHES, MIN_SWATCHES, type Shape } from './layout';
 
+// Still the app's old name: renaming these would lose saved palettes.
 const STORAGE_KEY = 'starswatch-colors';
 const SHAPE_STORAGE_KEY = 'starswatch-shape';
 const LEGACY_STORAGE_KEY = 'swatches-colors';

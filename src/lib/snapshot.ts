@@ -105,7 +105,7 @@ export const renderSnapshot = async ({
 
   ctx.fillStyle = INK;
   ctx.font = '700 64px Quicksand';
-  ctx.fillText('starswatch', 168, 198);
+  ctx.fillText('swatchstar', 168, 198);
 
   // Swatches
   const area = { x: 132, y: 232, width: 1656, height: showHex ? 462 : 668 };
