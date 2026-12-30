@@ -47,9 +47,10 @@ export const HexInspector: React.FC<HexInspectorProps> = ({
               } as React.CSSProperties
             }
           >
-            {swatches.map(({ id, color }, index) => (
+            {swatches.map(({ color }, index) => (
               <li
-                key={id}
+                // Keyed by place, so reordering blends colors without a replay.
+                key={index}
                 className="flex w-[--cell] animate-pop-in flex-col items-center justify-center gap-2 text-[clamp(0.6875rem,3.1vw,0.875rem)] sm:w-auto sm:flex-1 sm:gap-[clamp(0.75rem,3.6vh,2.5rem)] sm:px-0.5 sm:text-[clamp(0.6875rem,min(2.1vw,3.7vh,var(--fit)),2.5rem)] font-light leading-none text-ink"
                 style={{ animationDelay: `${120 + index * STAGGER_MS}ms` }}
               >

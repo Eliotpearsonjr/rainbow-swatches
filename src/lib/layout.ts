@@ -9,9 +9,12 @@ export const SQUARE_RADIUS = 0.15;
 
 // `pitch` is the distance between swatch centers, relative to their size.
 const SHAPE_SIZING = {
-  star: { maxSize: 180, pitch: 1.17 },
-  square: { maxSize: 164, pitch: 1.22 },
+  star: { maxSize: 160, pitch: 1.17 },
+  square: { maxSize: 146, pitch: 1.22 },
 };
+
+// Space kept free around the whole group, relative to swatch size.
+const MARGIN = 0.3;
 
 /** Up to four swatches sit in one line; more are split over two rows. */
 export const topRowLength = (count: number): number =>
@@ -36,8 +39,8 @@ export const layoutSwatches = (
 
   const size = Math.min(
     maxSize,
-    width / (columns * pitch),
-    height / (rows * pitch)
+    width / (columns * pitch + MARGIN),
+    height / (rows * pitch + MARGIN)
   );
   const step = size * pitch;
   const inset = (step - size) / 2;
