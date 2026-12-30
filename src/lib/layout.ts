@@ -55,6 +55,44 @@ export const layoutSwatches = (
   return { size, positions };
 };
 
+/** Space the open color picker takes up, in pixels. See PickerPanel. */
+const PICKER = {
+  // From Tailwind's `sm` breakpoint up, the picker sits on the left.
+  sideBreakpoint: 640,
+  width: 288 + 24,
+  // Below that, it covers the hexcode area and this much of the swatch area.
+  height: 296 - 192 + 12,
+};
+
+/** Lays out the swatches, moving them aside only if the picker needs room. */
+export const layoutAroundPicker = (
+  count: number,
+  shape: Shape,
+  width: number,
+  height: number,
+  isPickerOpen: boolean
+) => {
+  const full = layoutSwatches(count, shape, width, height);
+  const unmoved = { ...full, height, isMoved: false };
+  if (!isPickerOpen) return unmoved;
+
+  if (window.innerWidth >= PICKER.sideBreakpoint) {
+    if (full.positions[0].x >= PICKER.width) return unmoved;
+    const layout = layoutSwatches(count, shape, width - PICKER.width, height);
+    const positions = layout.positions.map(({ x, y }) => ({
+      x: x + PICKER.width,
+      y,
+    }));
+    return { size: layout.size, positions, height, isMoved: true };
+  }
+
+  const free = height - PICKER.height;
+  const bottom = full.positions[count - 1].y + full.size;
+  if (bottom <= free) return unmoved;
+  const layout = layoutSwatches(count, shape, width, free);
+  return { ...layout, height: free, isMoved: true };
+};
+
 const TRASH_GAP = 20;
 
 /**

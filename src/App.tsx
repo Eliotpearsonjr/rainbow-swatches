@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Camera, Plus, Star } from 'lucide-react';
-import { ColorPicker } from './components/ColorPicker';
+import { Camera, Plus, Square, Star } from 'lucide-react';
 import { HeaderButton } from './components/HeaderButton';
 import { HeaderMenu } from './components/HeaderMenu';
 import { HexInspector } from './components/HexInspector';
+import { PickerPanel } from './components/PickerPanel';
 import { ShapeMenu } from './components/ShapeMenu';
 import { SnapshotMenu } from './components/SnapshotMenu';
 import { StarryBackground } from './components/StarryBackground';
@@ -21,8 +21,23 @@ function App() {
   const [openMenu, setOpenMenu] = useState<'shape' | 'camera' | null>(null);
   const [inspecting, setInspecting] = useState(false);
   const [selectedId, setSelectedId] = useState<number | null>(null);
-  const selected = swatches.find(({ id }) => id === selectedId);
+  // An unconfirmed color for the selected swatch.
+  const [draft, setDraft] = useState<string | null>(null);
   const colors = useMemo(() => swatches.map(({ color }) => color), [swatches]);
+  // What's on screen: the palette, with the draft standing in while editing.
+  const shownSwatches = useMemo(
+    () =>
+      draft === null
+        ? swatches
+        : swatches.map((swatch) =>
+            swatch.id === selectedId ? { ...swatch, color: draft } : swatch
+          ),
+    [swatches, selectedId, draft]
+  );
+  const shownColors = useMemo(
+    () => shownSwatches.map(({ color }) => color),
+    [shownSwatches]
+  );
   const canDelete = swatches.length > MIN_SWATCHES;
   const isFull = swatches.length >= MAX_SWATCHES;
 
@@ -35,7 +50,7 @@ function App() {
   };
 
   const addSwatch = () => {
-    const color = nextColor(colors[colors.length - 1]);
+    const color = nextColor(shownColors[shownColors.length - 1]);
     setSwatches([...swatches, { id: nextId.current++, color }]);
   };
 
@@ -45,8 +60,27 @@ function App() {
     setSwatches(next);
   };
 
-  const deleteSwatch = (id: number) =>
+  const closePicker = () => {
+    setSelectedId(null);
+    setDraft(null);
+  };
+
+  const confirmDraft = () => {
+    setSwatches(shownSwatches);
+    closePicker();
+  };
+
+  const selectSwatch = (id: number) => {
+    if (id === selectedId) return;
+    // Going straight to another swatch keeps the changes to this one.
+    confirmDraft();
+    setSelectedId(id);
+  };
+
+  const deleteSwatch = (id: number) => {
     setSwatches((current) => current.filter((swatch) => swatch.id !== id));
+    if (id === selectedId) closePicker();
+  };
 
   return (
     <div className="flex h-dvh min-h-[30rem] px-[clamp(0.75rem,5.6vw,6.75rem)] py-[clamp(0.75rem,10vh,6.75rem)]">
@@ -60,7 +94,14 @@ function App() {
           <div className="relative flex shrink-0 gap-1.5 sm:gap-[clamp(0.5rem,1vw,1.25rem)]">
             <HeaderMenu
               label="Change shape"
-              icon={<Star />}
+              // Shows the shape you'd be switching to.
+              icon={
+                shape === 'star' ? (
+                  <Square key="square" className="animate-scale-in" />
+                ) : (
+                  <Star key="star" className="animate-scale-in" />
+                )
+              }
               isOpen={openMenu === 'shape'}
               onOpenChange={(isOpen) => setOpenMenu(isOpen ? 'shape' : null)}
             >
@@ -77,7 +118,7 @@ function App() {
               onOpenChange={(isOpen) => setOpenMenu(isOpen ? 'camera' : null)}
             >
               <SnapshotMenu
-                colors={colors}
+                colors={shownColors}
                 shape={shape}
                 initialShowHex={inspecting}
               />
@@ -94,38 +135,31 @@ function App() {
         </header>
 
         <SwatchField
-          swatches={swatches}
+          swatches={shownSwatches}
           shape={shape}
           canDelete={canDelete}
-          onSelect={setSelectedId}
+          selectedId={selectedId}
+          onSelect={selectSwatch}
           onDelete={deleteSwatch}
           onMove={moveSwatch}
-        />
+        >
+          <PickerPanel
+            swatch={swatches.find(({ id }) => id === selectedId)}
+            shape={shape}
+            canDelete={canDelete}
+            onPreview={setDraft}
+            onConfirm={confirmDraft}
+            onCancel={closePicker}
+            onDelete={deleteSwatch}
+          />
+        </SwatchField>
 
         <HexInspector
-          swatches={swatches}
+          swatches={shownSwatches}
           isOpen={inspecting}
           onOpenChange={setInspecting}
         />
       </main>
-
-      {selected && (
-        <ColorPicker
-          key={selected.id}
-          initialColor={selected.color}
-          shape={shape}
-          canDelete={canDelete}
-          onClose={() => setSelectedId(null)}
-          onColorSelect={(color) =>
-            setSwatches(
-              swatches.map((swatch) =>
-                swatch.id === selected.id ? { ...swatch, color } : swatch
-              )
-            )
-          }
-          onColorDelete={() => deleteSwatch(selected.id)}
-        />
-      )}
     </div>
   );
 }
