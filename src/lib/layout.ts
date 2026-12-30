@@ -54,3 +54,27 @@ export const layoutSwatches = (
   );
   return { size, positions };
 };
+
+const TRASH_GAP = 20;
+
+/**
+ * Places the trashcan to the right of the swatches, or on the right just below
+ * them when they fill the width, as on phones.
+ */
+export const layoutTrash = (
+  { size: swatchSize, positions }: ReturnType<typeof layoutSwatches>,
+  width: number,
+  height: number
+) => {
+  const size = Math.max(52, Math.min(80, swatchSize * 0.6));
+  const left = Math.max(...positions.map(({ x }) => x)) + swatchSize;
+  const bottom = Math.max(...positions.map(({ y }) => y)) + swatchSize;
+  if (left + TRASH_GAP * 2 + size <= width) {
+    return { size, x: left + TRASH_GAP * 2, y: (height - size) / 2 };
+  }
+  return {
+    size,
+    x: width - size - TRASH_GAP / 2,
+    y: Math.min(bottom + TRASH_GAP, height - size),
+  };
+};

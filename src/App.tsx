@@ -23,6 +23,7 @@ function App() {
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const selected = swatches.find(({ id }) => id === selectedId);
   const colors = useMemo(() => swatches.map(({ color }) => color), [swatches]);
+  const canDelete = swatches.length > MIN_SWATCHES;
   const isFull = swatches.length >= MAX_SWATCHES;
 
   useEffect(() => saveColors(colors), [colors]);
@@ -43,6 +44,9 @@ function App() {
     next.splice(to, 0, ...next.splice(from, 1));
     setSwatches(next);
   };
+
+  const deleteSwatch = (id: number) =>
+    setSwatches((current) => current.filter((swatch) => swatch.id !== id));
 
   return (
     <div className="flex h-dvh min-h-[30rem] px-[clamp(0.75rem,5.6vw,6.75rem)] py-[clamp(0.75rem,10vh,6.75rem)]">
@@ -92,7 +96,9 @@ function App() {
         <SwatchField
           swatches={swatches}
           shape={shape}
+          canDelete={canDelete}
           onSelect={setSelectedId}
+          onDelete={deleteSwatch}
           onMove={moveSwatch}
         />
 
@@ -108,7 +114,7 @@ function App() {
           key={selected.id}
           initialColor={selected.color}
           shape={shape}
-          canDelete={swatches.length > MIN_SWATCHES}
+          canDelete={canDelete}
           onClose={() => setSelectedId(null)}
           onColorSelect={(color) =>
             setSwatches(
@@ -117,9 +123,7 @@ function App() {
               )
             )
           }
-          onColorDelete={() =>
-            setSwatches(swatches.filter(({ id }) => id !== selected.id))
-          }
+          onColorDelete={() => deleteSwatch(selected.id)}
         />
       )}
     </div>

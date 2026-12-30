@@ -13,6 +13,7 @@ export default {
       keyframes: {
         'fade-in': { from: { opacity: '0' } },
         'panel-in': { from: { opacity: '0', transform: 'translateY(12px)' } },
+        'trash-in': { from: { opacity: '0', transform: 'scale(0.7)' } },
         'pop-in': {
           '0%': { opacity: '0', transform: 'translateY(16px) scale(0.7)' },
           '60%': { opacity: '1', transform: 'translateY(-3px) scale(1.04)' },
@@ -26,6 +27,7 @@ export default {
       animation: {
         'fade-in': 'fade-in 0.8s ease-out',
         'panel-in': 'panel-in 0.35s cubic-bezier(0.22, 1, 0.36, 1)',
+        'trash-in': 'trash-in 0.3s cubic-bezier(0.22, 1, 0.36, 1)',
         'pop-in': 'pop-in 0.45s ease-out backwards',
         twinkle: 'twinkle 5s ease-in-out infinite',
       },

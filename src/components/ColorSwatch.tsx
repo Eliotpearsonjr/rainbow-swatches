@@ -14,7 +14,15 @@ interface ColorSwatchProps
   size: number;
   /** While lifted, the swatch follows `x` and `y` directly. */
   isLifted: boolean;
+  /** How far a lifted swatch has gone into the trashcan. */
+  trashState?: 'over' | 'deleting';
 }
+
+const LIFTED_STYLE = {
+  held: 'rotate-6 scale-110 drop-shadow-[0_14px_14px_rgb(50_50_124/0.28)]',
+  over: 'rotate-12 scale-50 opacity-80',
+  deleting: 'rotate-45 scale-0 opacity-0',
+};
 
 export const ColorSwatch: React.FC<ColorSwatchProps> = ({
   color,
@@ -24,6 +32,7 @@ export const ColorSwatch: React.FC<ColorSwatchProps> = ({
   y,
   size,
   isLifted,
+  trashState,
   ...buttonProps
 }) => {
   const ref = useRef<HTMLButtonElement>(null);
@@ -72,7 +81,7 @@ export const ColorSwatch: React.FC<ColorSwatchProps> = ({
       <span
         className={`block h-full w-full transition duration-300 ease-out ${
           isLifted
-            ? 'rotate-6 scale-110 drop-shadow-[0_14px_14px_rgb(50_50_124/0.28)]'
+            ? LIFTED_STYLE[trashState ?? 'held']
             : `group-hover:rotate-6 group-hover:scale-105 group-active:scale-95 ${
                 isNearWhite(color) ? 'pale-outline' : ''
               }`

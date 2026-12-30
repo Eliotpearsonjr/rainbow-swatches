@@ -8,7 +8,6 @@ const LEGACY_STORAGE_KEY = 'swatches-colors';
 const LEGACY_ADD_BUTTON = '#E0E0E0';
 
 const DEFAULT_COLORS = [
-  '#32327C',
   '#39479F',
   '#6283EA',
   '#79A7F2',
