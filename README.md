@@ -1,10 +1,10 @@
-# starswatch
+# swatchstar
 
 A simple, playful color palette maker. Build a palette of 2 to 10 colors, see them together as stars or squares, and grab the hexcodes or a picture when you're done.
 
 **[Try it live](https://rainbow-swatches.vercel.app)**
 
-![starswatch showing six blue star swatches with their hexcodes below](docs/palette.png)
+![swatchstar showing six blue star swatches with their hexcodes below](docs/palette.png)
 
 ## Features
 

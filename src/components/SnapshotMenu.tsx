@@ -64,7 +64,7 @@ export const SnapshotMenu: React.FC<SnapshotMenuProps> = ({
       </label>
       <a
         href={url ?? undefined}
-        download="starswatch.png"
+        download="swatchstar.png"
         aria-disabled={!url}
         className="flex items-center justify-center gap-2 rounded-xl bg-line px-4 py-2 font-semibold text-gray-600 transition hover:brightness-95 aria-disabled:opacity-50 focus-ring"
       >

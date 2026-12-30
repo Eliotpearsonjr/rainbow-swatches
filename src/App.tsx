@@ -88,8 +88,8 @@ function App() {
 
       <main className="flex min-w-0 flex-1 flex-col rounded-[2.25rem] border-4 border-line bg-white p-3 shadow-[0_0_70px_8px_rgb(235_235_255/0.4)] sm:p-5">
         <header className="relative z-10 flex shrink-0 items-center justify-between gap-3 pl-2 sm:pl-9">
-          <h1 className="min-w-0 pb-[0.15em] text-[clamp(1.25rem,min(6.2vw,6vh),4rem)] font-bold leading-none text-ink">
-            starswatch
+          <h1 className="min-w-0 pb-[0.15em] text-[clamp(1rem,min(6.2vw,10vw-15px,6vh),4rem)] font-bold leading-none text-ink">
+            swatchstar
           </h1>
           <div className="relative flex shrink-0 gap-1.5 sm:gap-[clamp(0.5rem,1vw,1.25rem)]">
             <HeaderMenu
