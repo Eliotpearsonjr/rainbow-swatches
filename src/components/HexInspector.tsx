@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { Search, X } from 'lucide-react';
+import { useExitAnimation } from '../hooks/useExitAnimation';
 import { isNearWhite } from '../lib/color';
 import { topRowLength } from '../lib/layout';
 import type { Swatch } from './SwatchField';
@@ -20,6 +21,7 @@ export const HexInspector: React.FC<HexInspectorProps> = ({
   const openRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const wasOpen = useRef(isOpen);
+  const { isRendered, onAnimationEnd } = useExitAnimation(isOpen);
 
   // Opening swaps one button for the other, so carry keyboard focus across.
   useEffect(() => {
@@ -29,12 +31,18 @@ export const HexInspector: React.FC<HexInspectorProps> = ({
   }, [isOpen]);
 
   return (
-    <div className="h-48 shrink-0 sm:h-[clamp(8.5rem,21.3vh,14.5rem)]">
-      {isOpen ? (
+    <div className="relative h-48 shrink-0 sm:h-[clamp(8.5rem,21.3vh,14.5rem)]">
+      {isRendered && (
         <section
           aria-label="Hexcodes"
           onKeyDown={(event) => event.key === 'Escape' && onOpenChange(false)}
-          className="relative h-full animate-panel-in rounded-3xl border-[3px] border-line"
+          aria-hidden={!isOpen}
+          onAnimationEnd={onAnimationEnd}
+          className={`absolute inset-0 rounded-3xl border-[3px] border-line ${
+            isOpen
+              ? 'animate-panel-in'
+              : 'pointer-events-none animate-gallery-out'
+          }`}
         >
           <ul
             className="flex h-full flex-wrap content-center justify-center gap-y-3 px-1 pt-5 sm:flex-nowrap sm:justify-normal sm:overflow-x-auto sm:overflow-y-hidden sm:px-9 sm:pt-0"
@@ -74,8 +82,9 @@ export const HexInspector: React.FC<HexInspectorProps> = ({
             <X className="h-6 w-6 sm:h-7 sm:w-7" strokeWidth={1.25} />
           </button>
         </section>
-      ) : (
-        <div className="flex h-full items-center justify-center">
+      )}
+      {!isOpen && (
+        <div className="flex h-full animate-search-in items-center justify-center">
           <button
             ref={openRef}
             type="button"
