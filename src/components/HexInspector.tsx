@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { Search, X } from 'lucide-react';
 import { isNearWhite } from '../lib/color';
+import { topRowLength } from '../lib/layout';
 import type { Swatch } from './SwatchField';
 
 interface HexInspectorProps {
@@ -28,24 +29,28 @@ export const HexInspector: React.FC<HexInspectorProps> = ({
   }, [isOpen]);
 
   return (
-    <div className="h-[clamp(8.5rem,21.3vh,14.5rem)] shrink-0">
+    <div className="h-48 shrink-0 sm:h-[clamp(8.5rem,21.3vh,14.5rem)]">
       {isOpen ? (
         <section
           aria-label="Hexcodes"
           onKeyDown={(event) => event.key === 'Escape' && onOpenChange(false)}
           className="relative h-full animate-panel-in rounded-3xl border-[3px] border-line"
         >
-          <ul className="mr-7 flex h-full flex-wrap [align-content:safe_center] justify-center gap-y-3 overflow-y-auto py-2 pl-3 sm:mr-9 sm:flex-nowrap sm:justify-normal sm:overflow-x-auto sm:py-0 sm:pl-9"
+          <ul
+            className="flex h-full flex-wrap content-center justify-center gap-y-3 px-1 pt-5 sm:flex-nowrap sm:justify-normal sm:overflow-x-auto sm:overflow-y-hidden sm:px-9 sm:pt-0"
             style={
               {
-                // Shrink the codes as the palette grows, so they stay in view.
-                '--fit': `${80 / swatches.length / 4.8}vw`,
+                // Phones split the codes into the same rows as the swatches.
+                '--cell': `${100 / topRowLength(swatches.length)}%`,
+                // Wider screens use one row, with text sized to fit it.
+                '--fit': `${78 / swatches.length / 4.9}vw`,
               } as React.CSSProperties
-            }>
+            }
+          >
             {swatches.map(({ id, color }, index) => (
               <li
                 key={id}
-                className="flex w-1/4 animate-pop-in flex-col items-center justify-center gap-2 text-sm sm:w-auto sm:flex-1 sm:gap-[clamp(0.75rem,3.6vh,2.5rem)] sm:px-1.5 sm:text-[clamp(0.875rem,min(2.1vw,3.7vh,var(--fit)),2.5rem)] font-light leading-none text-ink"
+                className="flex w-[--cell] animate-pop-in flex-col items-center justify-center gap-2 text-[clamp(0.6875rem,3.1vw,0.875rem)] sm:w-auto sm:flex-1 sm:gap-[clamp(0.75rem,3.6vh,2.5rem)] sm:px-0.5 sm:text-[clamp(0.6875rem,min(2.1vw,3.7vh,var(--fit)),2.5rem)] font-light leading-none text-ink"
                 style={{ animationDelay: `${120 + index * STAGGER_MS}ms` }}
               >
                 <span
@@ -75,9 +80,8 @@ export const HexInspector: React.FC<HexInspectorProps> = ({
             type="button"
             aria-label="Inspect hexcodes"
             title="Inspect hexcodes"
-            disabled={swatches.length === 0}
             onClick={() => onOpenChange(true)}
-            className="rounded-full p-3 text-ink transition duration-300 ease-out enabled:hover:scale-110 enabled:hover:text-gray-500 enabled:active:scale-95 disabled:opacity-40 focus-ring"
+            className="rounded-full p-3 text-ink transition duration-300 ease-out hover:scale-110 hover:text-gray-500 active:scale-95 focus-ring"
           >
             <Search
               className="h-[clamp(2.25rem,6.4vh,4.25rem)] w-[clamp(2.25rem,6.4vh,4.25rem)]"

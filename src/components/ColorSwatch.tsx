@@ -1,8 +1,11 @@
 import React, { useLayoutEffect, useRef } from 'react';
 import { isNearWhite } from '../lib/color';
+import type { Shape } from '../lib/layout';
+import { ShapeIcon } from './ShapeIcon';
 
 interface ColorSwatchProps {
   color: string;
+  shape: Shape;
   index: number;
   count: number;
   x: number;
@@ -18,6 +21,7 @@ interface ColorSwatchProps {
 
 export const ColorSwatch: React.FC<ColorSwatchProps> = ({
   color,
+  shape,
   index,
   count,
   x,
@@ -32,7 +36,7 @@ export const ColorSwatch: React.FC<ColorSwatchProps> = ({
 }) => {
   const ref = useRef<HTMLButtonElement>(null);
   const previous = useRef<{ x: number; y: number; slot: string } | null>(null);
-  const slot = `${index}/${count}`;
+  const slot = `${shape} ${index}/${count}`;
 
   // Glide to the new spot when the palette changes, but not on window resize.
   useLayoutEffect(() => {
@@ -72,9 +76,11 @@ export const ColorSwatch: React.FC<ColorSwatchProps> = ({
           isDragging ? 'scale-90 opacity-40' : ''
         } ${isNearWhite(color) ? 'pale-outline' : ''}`}
       >
-        <span
-          className="star-shape block h-full w-full transition-colors duration-500"
-          style={{ backgroundColor: color }}
+        <ShapeIcon
+          key={shape}
+          shape={shape}
+          color={color}
+          className="h-full w-full animate-pop-in"
         />
       </span>
     </button>

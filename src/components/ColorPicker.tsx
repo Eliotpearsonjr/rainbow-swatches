@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Pipette, X } from 'lucide-react';
 import { hexToHsl, hslToHex, normalizeHex, type Hsl } from '../lib/color';
+import { MIN_SWATCHES, type Shape } from '../lib/layout';
+import { ShapeIcon } from './ShapeIcon';
 
 interface EyeDropperWindow extends Window {
   EyeDropper?: new () => { open: () => Promise<{ sRGBHex: string }> };
@@ -8,6 +10,8 @@ interface EyeDropperWindow extends Window {
 
 interface ColorPickerProps {
   initialColor: string;
+  shape: Shape;
+  canDelete: boolean;
   onClose: () => void;
   onColorSelect: (color: string) => void;
   onColorDelete: () => void;
@@ -18,6 +22,8 @@ const clamp = (value: number) => Math.max(0, Math.min(100, value));
 /** Mount this to open it; it starts from `initialColor` each time. */
 export const ColorPicker: React.FC<ColorPickerProps> = ({
   initialColor,
+  shape,
+  canDelete,
   onClose,
   onColorSelect,
   onColorDelete,
@@ -106,9 +112,10 @@ export const ColorPicker: React.FC<ColorPickerProps> = ({
         }}
       >
         <div className="flex items-center gap-4">
-          <span
-            className="star-shape h-16 w-16 shrink-0"
-            style={{ backgroundColor: hex }}
+          <ShapeIcon
+            shape={shape}
+            color={hex}
+            className="h-14 w-14 shrink-0"
           />
           <input
             type="text"
@@ -187,11 +194,15 @@ export const ColorPicker: React.FC<ColorPickerProps> = ({
           )}
           <button
             type="button"
+            disabled={!canDelete}
+            title={
+              canDelete ? undefined : `Keep at least ${MIN_SWATCHES} colors`
+            }
             onClick={() => {
               onColorDelete();
               dialogRef.current?.close();
             }}
-            className="rounded-xl border-2 border-line px-3 py-2 text-red-500 transition hover:bg-red-50 focus-ring"
+            className="rounded-xl border-2 border-line px-3 py-2 text-red-500 transition enabled:hover:bg-red-50 disabled:opacity-40 focus-ring"
           >
             Delete
           </button>

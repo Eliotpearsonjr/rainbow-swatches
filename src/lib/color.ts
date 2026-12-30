@@ -66,8 +66,10 @@ export const isNearWhite = (hex: string): boolean => {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.95;
 };
 
+/** A nearby hue that continues on from the given color. */
+export const nextColor = (hex: string): string =>
+  hslToHex({ h: (hexToHsl(hex).h + 30) % 360, s: 70, l: 60 });
+
 /** A diagonal gradient that passes through every swatch, in order. */
-export const paletteGradient = (colors: string[]): string => {
-  const stops = colors.length > 0 ? colors : ['#EBEBFF'];
-  return `linear-gradient(135deg, ${(stops.length > 1 ? stops : [stops[0], stops[0]]).join(', ')})`;
-};
+export const paletteGradient = (colors: string[]): string =>
+  `linear-gradient(135deg, ${colors.join(', ')})`;
