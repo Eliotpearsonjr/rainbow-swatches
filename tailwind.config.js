@@ -2,7 +2,36 @@
 export default {
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   theme: {
-    extend: {},
+    extend: {
+      colors: {
+        ink: '#A6A6A6',
+        line: '#EBEBFF',
+      },
+      fontFamily: {
+        sans: ['Quicksand', 'ui-rounded', 'system-ui', 'sans-serif'],
+      },
+      keyframes: {
+        'fade-in': { from: { opacity: '0' } },
+        'panel-in': { from: { opacity: '0', transform: 'translateY(12px)' } },
+        'trash-in': { from: { opacity: '0', transform: 'scale(0.7)' } },
+        'pop-in': {
+          '0%': { opacity: '0', transform: 'translateY(16px) scale(0.7)' },
+          '60%': { opacity: '1', transform: 'translateY(-3px) scale(1.04)' },
+          '100%': { opacity: '1', transform: 'none' },
+        },
+        twinkle: {
+          '0%, 100%': { opacity: '0.95', transform: 'scale(1)' },
+          '50%': { opacity: '0.35', transform: 'scale(0.75)' },
+        },
+      },
+      animation: {
+        'fade-in': 'fade-in 0.8s ease-out',
+        'panel-in': 'panel-in 0.35s cubic-bezier(0.22, 1, 0.36, 1)',
+        'trash-in': 'trash-in 0.3s cubic-bezier(0.22, 1, 0.36, 1)',
+        'pop-in': 'pop-in 0.45s ease-out backwards',
+        twinkle: 'twinkle 5s ease-in-out infinite',
+      },
+    },
   },
   plugins: [],
 };

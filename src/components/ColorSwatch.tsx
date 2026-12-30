@@ -1,75 +1,99 @@
-import React from 'react';
-import { Plus } from 'lucide-react';
+import React, { useLayoutEffect, useRef } from 'react';
+import { isNearWhite } from '../lib/color';
+import type { Shape } from '../lib/layout';
+import { ShapeIcon } from './ShapeIcon';
 
-interface ColorSwatchProps {
-  color?: string;
-  isAddButton?: boolean;
-  onClick: () => void;
-  showHex: boolean;
-  onDragStart?: (event: React.DragEvent) => void;
-  onDragOver?: (event: React.DragEvent) => void;
-  onDrop?: (event: React.DragEvent) => void;
-  isDragging?: boolean;
+interface ColorSwatchProps
+  extends Omit<React.ComponentProps<'button'>, 'color' | 'ref'> {
+  color: string;
+  shape: Shape;
+  /** Changes whenever the swatch should glide to its new position. */
+  slot: string;
+  x: number;
+  y: number;
+  size: number;
+  /** While lifted, the swatch follows `x` and `y` directly. */
+  isLifted: boolean;
+  /** How far a lifted swatch has gone into the trashcan. */
+  trashState?: 'over' | 'deleting';
 }
 
-export const ColorSwatch: React.FC<ColorSwatchProps> = ({ 
-  color, 
-  isAddButton = false, 
-  onClick, 
-  showHex,
-  onDragStart,
-  onDragOver,
-  onDrop,
-  isDragging = false
+const LIFTED_STYLE = {
+  held: 'rotate-6 scale-110 drop-shadow-[0_14px_14px_rgb(50_50_124/0.28)]',
+  over: 'rotate-12 scale-50 opacity-80',
+  deleting: 'rotate-45 scale-0 opacity-0',
+};
+
+export const ColorSwatch: React.FC<ColorSwatchProps> = ({
+  color,
+  shape,
+  slot,
+  x,
+  y,
+  size,
+  isLifted,
+  trashState,
+  ...buttonProps
 }) => {
-  const getHexFromColor = (color: string): string => {
-    if (color.startsWith('#')) return color;
-    
-    // Create a temporary element to compute the color
-    const temp = document.createElement('div');
-    temp.style.color = color;
-    document.body.appendChild(temp);
-    const computedColor = window.getComputedStyle(temp).color;
-    document.body.removeChild(temp);
-    
-    // Convert rgb to hex
-    const rgb = computedColor.match(/\d+/g);
-    if (rgb) {
-      const hex = rgb.map(x => parseInt(x).toString(16).padStart(2, '0')).join('');
-      return `#${hex}`;
+  const ref = useRef<HTMLButtonElement>(null);
+  const previous = useRef<{ x: number; y: number; slot: string } | null>(null);
+  const glide = useRef<Animation | null>(null);
+  const motionKey = `${slot} ${isLifted}`;
+
+  // Glide when the slot changes or the swatch is let go, but not on resize.
+  useLayoutEffect(() => {
+    const element = ref.current;
+    const from = previous.current;
+    previous.current = { x, y, slot: motionKey };
+    if (!element || !from || from.slot === motionKey) return;
+
+    // If it's still moving, carry on from wherever it is right now.
+    let start = `translate(${from.x}px, ${from.y}px)`;
+    if (glide.current?.playState === 'running') {
+      start = getComputedStyle(element).transform;
     }
-    return color;
-  };
+    glide.current?.cancel();
+    glide.current = null;
+
+    if (isLifted) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    glide.current = element.animate(
+      [{ transform: start }, { transform: `translate(${x}px, ${y}px)` }],
+      { duration: 420, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+    );
+  }, [x, y, motionKey, isLifted]);
 
   return (
-    <div className="flex flex-col items-center space-y-2">
-      <button
-        onClick={onClick}
-        draggable={!isAddButton}
-        onDragStart={onDragStart}
-        onDragOver={onDragOver}
-        onDrop={onDrop}
-        className={`w-24 h-24 rounded-2xl transition-all duration-200 hover:scale-105 active:scale-95 shadow-sm hover:shadow-md ${
-          isDragging ? 'opacity-50 scale-95' : ''
-        } ${!isAddButton ? 'cursor-move' : 'cursor-pointer'}`}
-        style={{
-          backgroundColor: isAddButton ? '#E5E5E5' : color,
-        }}
+    <button
+      ref={ref}
+      type="button"
+      aria-label={`Edit color ${color}`}
+      className={`group absolute left-0 top-0 touch-none select-none rounded-3xl [-webkit-touch-callout:none] focus-ring ${
+        isLifted ? 'z-20 cursor-grabbing' : 'cursor-grab'
+      }`}
+      style={{
+        width: size,
+        height: size,
+        transform: `translate(${x}px, ${y}px)`,
+      }}
+      {...buttonProps}
+    >
+      <span
+        className={`block h-full w-full transition duration-300 ease-out ${
+          isLifted
+            ? LIFTED_STYLE[trashState ?? 'held']
+            : `group-hover:rotate-6 group-hover:scale-105 group-active:scale-95 ${
+                isNearWhite(color) ? 'pale-outline' : ''
+              }`
+        }`}
       >
-        {isAddButton && (
-          <Plus 
-            size={40} 
-            className="text-gray-500 mx-auto" 
-            strokeWidth={2.5}
-          />
-        )}
-      </button>
-      
-      {showHex && !isAddButton && color && (
-        <div className="text-xs text-gray-600 font-mono bg-white/80 px-2 py-1 rounded-lg backdrop-blur-sm">
-          {getHexFromColor(color).toUpperCase()}
-        </div>
-      )}
-    </div>
+        <ShapeIcon
+          key={shape}
+          shape={shape}
+          color={color}
+          className="h-full w-full animate-pop-in"
+        />
+      </span>
+    </button>
   );
 };
