@@ -1,3 +1,51 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@font-face {
+  font-family: 'Quicksand';
+  src: url('./assets/fonts/quicksand-latin.woff2') format('woff2');
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+@layer components {
+  .star-shape {
+    -webkit-mask: url('./assets/star.png') center / contain no-repeat;
+    mask: url('./assets/star.png') center / contain no-repeat;
+  }
+
+  /* Keeps white and near-white colors visible on the white card. */
+  .pale-outline {
+    filter: drop-shadow(0 0 1.5px rgb(90 90 150 / 0.45));
+  }
+
+  .focus-ring {
+    @apply outline-none focus-visible:ring-2 focus-visible:ring-[#79A7F2] focus-visible:ring-offset-2;
+  }
+
+  .hue-slider {
+    @apply h-3 cursor-pointer appearance-none rounded-full;
+    background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
+  }
+
+  .hue-slider::-webkit-slider-thumb {
+    @apply h-5 w-5 appearance-none rounded-full border-2 border-solid border-white bg-transparent shadow-md ring-1 ring-black/20;
+  }
+
+  .hue-slider::-moz-range-thumb {
+    @apply h-4 w-4 rounded-full border-2 border-solid border-white bg-transparent shadow-md ring-1 ring-black/20;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  ::backdrop {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}
