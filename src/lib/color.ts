@@ -66,9 +66,15 @@ export const isNearWhite = (hex: string): boolean => {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.95;
 };
 
-/** A nearby hue that continues on from the given color. */
-export const nextColor = (hex: string): string =>
-  hslToHex({ h: (hexToHsl(hex).h + 30) % 360, s: 70, l: 60 });
+/**
+ * A slightly darker shade of the given color. The hue drifts a little the way
+ * shadows do: greens toward blue, and yellows and reds toward purple.
+ */
+export const nextColor = (hex: string): string => {
+  const { h, s, l } = hexToHsl(hex);
+  const drift = h > 70 && h < 240 ? 4 : -4;
+  return hslToHex({ h: (h + drift + 360) % 360, s: s * 0.95, l: l * 0.86 });
+};
 
 /** A diagonal gradient that passes through every swatch, in order. */
 export const paletteGradient = (colors: string[]): string =>

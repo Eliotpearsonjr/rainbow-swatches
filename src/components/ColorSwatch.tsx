@@ -14,6 +14,8 @@ interface ColorSwatchProps
   size: number;
   /** While lifted, the swatch follows `x` and `y` directly. */
   isLifted: boolean;
+  /** Whether the color picker is open for this swatch. */
+  isSelected: boolean;
   /** How far a lifted swatch has gone into the trashcan. */
   trashState?: 'over' | 'deleting';
 }
@@ -32,11 +34,17 @@ export const ColorSwatch: React.FC<ColorSwatchProps> = ({
   y,
   size,
   isLifted,
+  isSelected,
   trashState,
   ...buttonProps
 }) => {
   const ref = useRef<HTMLButtonElement>(null);
-  const previous = useRef<{ x: number; y: number; slot: string } | null>(null);
+  const previous = useRef<{
+    x: number;
+    y: number;
+    size: number;
+    slot: string;
+  } | null>(null);
   const glide = useRef<Animation | null>(null);
   const motionKey = `${slot} ${isLifted}`;
 
@@ -44,13 +52,18 @@ export const ColorSwatch: React.FC<ColorSwatchProps> = ({
   useLayoutEffect(() => {
     const element = ref.current;
     const from = previous.current;
-    previous.current = { x, y, slot: motionKey };
+    previous.current = { x, y, size, slot: motionKey };
     if (!element || !from || from.slot === motionKey) return;
 
     // If it's still moving, carry on from wherever it is right now.
-    let start = `translate(${from.x}px, ${from.y}px)`;
+    let start = {
+      transform: `translate(${from.x}px, ${from.y}px)`,
+      width: `${from.size}px`,
+      height: `${from.size}px`,
+    };
     if (glide.current?.playState === 'running') {
-      start = getComputedStyle(element).transform;
+      const { transform, width, height } = getComputedStyle(element);
+      start = { transform, width, height };
     }
     glide.current?.cancel();
     glide.current = null;
@@ -58,16 +71,24 @@ export const ColorSwatch: React.FC<ColorSwatchProps> = ({
     if (isLifted) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     glide.current = element.animate(
-      [{ transform: start }, { transform: `translate(${x}px, ${y}px)` }],
+      [
+        start,
+        {
+          transform: `translate(${x}px, ${y}px)`,
+          width: `${size}px`,
+          height: `${size}px`,
+        },
+      ],
       { duration: 420, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
     );
-  }, [x, y, motionKey, isLifted]);
+  }, [x, y, size, motionKey, isLifted]);
 
   return (
     <button
       ref={ref}
       type="button"
       aria-label={`Edit color ${color}`}
+      aria-pressed={isSelected}
       className={`group absolute left-0 top-0 touch-none select-none rounded-3xl [-webkit-touch-callout:none] focus-ring ${
         isLifted ? 'z-20 cursor-grabbing' : 'cursor-grab'
       }`}
@@ -84,7 +105,7 @@ export const ColorSwatch: React.FC<ColorSwatchProps> = ({
             ? LIFTED_STYLE[trashState ?? 'held']
             : `group-hover:rotate-6 group-hover:scale-105 group-active:scale-95 ${
                 isNearWhite(color) ? 'pale-outline' : ''
-              }`
+              } ${isSelected ? 'rotate-6 scale-105' : ''}`
         }`}
       >
         <ShapeIcon

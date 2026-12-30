@@ -1,6 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Trash2 } from 'lucide-react';
-import { layoutSwatches, layoutTrash, type Shape } from '../lib/layout';
+import { layoutAroundPicker, layoutTrash, type Shape } from '../lib/layout';
 import { ColorSwatch } from './ColorSwatch';
 
 export interface Swatch {
@@ -12,9 +12,13 @@ interface SwatchFieldProps {
   swatches: Swatch[];
   shape: Shape;
   canDelete: boolean;
+  /** The swatch open in the color picker, if any. */
+  selectedId: number | null;
   onSelect: (id: number) => void;
   onDelete: (id: number) => void;
   onMove: (from: number, to: number) => void;
+  /** Overlays placed relative to the swatch area. */
+  children?: React.ReactNode;
 }
 
 /** A press on a swatch, which becomes a drag once it's held or moved. */
@@ -52,9 +56,11 @@ export const SwatchField: React.FC<SwatchFieldProps> = ({
   swatches,
   shape,
   canDelete,
+  selectedId,
   onSelect,
   onDelete,
   onMove,
+  children,
 }) => {
   const ref = useRef<HTMLDivElement>(null);
   const press = useRef<Press | null>(null);
@@ -96,13 +102,20 @@ export const SwatchField: React.FC<SwatchFieldProps> = ({
   }, [isDragging]);
 
   const layout =
-    area && layoutSwatches(swatches.length, shape, area.width, area.height);
+    area &&
+    layoutAroundPicker(
+      swatches.length,
+      shape,
+      area.width,
+      area.height,
+      selectedId !== null
+    );
 
   const lift = () => {
     window.clearTimeout(timer.current);
     didDrag.current = true;
     if (layout && canDelete) {
-      setTrash(layoutTrash(layout, area.width, area.height));
+      setTrash(layoutTrash(layout, area.width, layout.height));
     }
   };
 
@@ -157,7 +170,7 @@ export const SwatchField: React.FC<SwatchFieldProps> = ({
     // Either the pointer or the swatch itself can reach the trashcan.
     let trashState: Drag['trashState'];
     if (canDelete) {
-      const target = layoutTrash(layout, area.width, area.height);
+      const target = layoutTrash(layout, area.width, layout.height);
       const field = ref.current!.getBoundingClientRect();
       const centerX = target.x + target.size / 2;
       const centerY = target.y + target.size / 2;
@@ -208,11 +221,12 @@ export const SwatchField: React.FC<SwatchFieldProps> = ({
               key={id}
               color={color}
               shape={shape}
-              slot={`${shape} ${slot}/${swatches.length}`}
+              slot={`${shape} ${slot}/${swatches.length} ${layout.isMoved}`}
               x={x}
               y={y}
               size={layout.size}
               isLifted={isLifted}
+              isSelected={id === selectedId}
               trashState={isLifted ? drag.trashState : undefined}
               onClick={(event) => {
                 // Letting go of a drag also fires a click; keyboard ones have
@@ -254,6 +268,7 @@ export const SwatchField: React.FC<SwatchFieldProps> = ({
           <Trash2 className="h-1/2 w-1/2" strokeWidth={1.75} />
         </div>
       )}
+      {children}
     </div>
   );
 };
