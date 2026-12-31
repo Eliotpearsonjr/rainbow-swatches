@@ -28,10 +28,11 @@ export const layoutSwatches = (
   count: number,
   shape: Shape,
   width: number,
-  height: number
+  height: number,
+  singleRow = false
 ) => {
   const { maxSize, pitch } = SHAPE_SIZING[shape];
-  const top = topRowLength(count);
+  const top = singleRow ? count : topRowLength(count);
   const rows = count > top ? 2 : 1;
   const offset = rows === 2 && shape === 'star' ? 0.5 : 0;
   // With equal rows, the offset pushes the second row past the first.

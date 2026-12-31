@@ -14,7 +14,7 @@ A simple, playful color palette maker. Build a palette of 2 to 10 colors, see th
 - **Reorder and delete:** drag swatches to rearrange them, or drop one on the trashcan to delete it. This works by touch too.
 - **Hexcodes:** press the magnifying glass to show the hexcode for every color.
 - **Stars or squares:** switch shapes for a more playful or more professional look.
-- **Save a picture:** download your palette as a 1920 × 1080 PNG, with or without hexcodes.
+- **Save a picture:** download your palette as a PNG, with or without hexcodes. Choose wide (1920 × 1080), compact (1080 × 1920) or a single-row banner (1584 × 396).
 - **Remembers your palette:** your colors and shape are saved in your browser, so they're there when you come back. There's no account, and nothing is uploaded.
 
 ![The color picker open beside the swatches](docs/color-picker.png)
